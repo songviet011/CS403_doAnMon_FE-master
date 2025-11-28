@@ -231,6 +231,7 @@ export default {
     },
     linkQR() {
       if (!this.ma_don.ma_don_hang || !this.ma_don.tong_tien) return "";
+      //return `https://qr.sepay.vn/img?acc=0866179631&bank=MBBank&amount=${this.ma_don.tong_tien}&des=${this.ma_don.ma_don_hang}&template=compact`;
       return `https://img.vietqr.io/image/MB-0866179631-compact2.png?amount=${this.ma_don.tong_tien}&addInfo=${this.ma_don.ma_don_hang}`;
     },
   },
@@ -282,24 +283,22 @@ export default {
     },
     async checkPaymentStatus() {
       if (!this.ma_don.ma_don_hang) return;
-
       try {
         const res = await axios.post(
-          "http://127.0.0.1:8000/api/hooks/sepay-payment/check-status",
+          "https://citations-wellington-strip-resume.trycloudflare.com/sepay/webhook/check-status",
           { code: this.ma_don.ma_don_hang }
         );
 
         if (res.data.status && res.data.paid) {
           clearInterval(this.pollingInterval);
-
+          alert("Thanh toán thành công!");
+          this.fetchDonHang(); // Cập nhật danh sách
           const modalEl = document.getElementById("thanhToanModal");
           const modal = bootstrap.Modal.getInstance(modalEl);
           if (modal) modal.hide();
-
-          this.$router.push("/dat_hang/success");
         }
       } catch (err) {
-        console.error("Lỗi khi kiểm tra thanh toán:", err);
+        console.error("Lỗi kiểm tra thanh toán:", err);
       }
     },
     async placeOrder() {

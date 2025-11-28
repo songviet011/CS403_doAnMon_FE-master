@@ -4,7 +4,7 @@
          <div class="border p-4 rounded">
             <div class="text-center mb-3">
                <h3><i class="fa-regular fa-address-card me-2"></i>Đăng Ký Tài Khoản</h3>
-               <p>Tham gia ngay để mua đồ điện máy với giá ưu đãi nhất!</p>
+               <p>Tham gia ngay để mua đồ công nghệ với giá ưu đãi nhất!</p>
             </div>
 
             <div class="form-body">

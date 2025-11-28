@@ -40,6 +40,14 @@
                       <a
                         class="dropdown-item"
                         href="#"
+                        @click.prevent="setSort('')"
+                        >Tất cả</a
+                      >
+                    </li>
+                    <li>
+                      <a
+                        class="dropdown-item"
+                        href="#"
                         @click.prevent="setSort('asc')"
                         >Giá thấp đến cao</a
                       >
@@ -128,16 +136,24 @@
                       <a
                         class="dropdown-item"
                         href="#"
-                        @click.prevent="setPriceRange('under5')"
-                        >Dưới 5 triệu</a
+                        @click.prevent="setPriceRange('under10')"
+                        >Dưới 10 triệu</a
                       >
                     </li>
                     <li>
                       <a
                         class="dropdown-item"
                         href="#"
-                        @click.prevent="setPriceRange('over5')"
-                        >Trên 5 triệu</a
+                        @click.prevent="setPriceRange('10to20')"
+                        >10 - 20 triệu</a
+                      >
+                    </li>
+                    <li>
+                      <a
+                        class="dropdown-item"
+                        href="#"
+                        @click.prevent="setPriceRange('over20')"
+                        >Trên 20 triệu</a
                       >
                     </li>
                   </ul>
@@ -255,7 +271,6 @@ export default {
   data() {
     return {
       products: [],
-      list_order: [],
       searchQuery: "",
       sortOrder: "",
       category: "",
@@ -272,35 +287,149 @@ export default {
       return this.category || "Loại sản phẩm";
     },
     priceRangeLabel() {
-      if (this.priceRange === "under5") return "Dưới 5 triệu";
-      if (this.priceRange === "over5") return "Trên 5 triệu";
+      if (this.priceRange === "under10") return "Dưới 10 triệu";
+      if (this.priceRange === "10to20") return "10 - 20 triệu";
+      if (this.priceRange === "over20") return "Trên 20 triệu";
       return "Khoảng giá";
     },
+
     filteredProducts() {
-      let result = this.products.filter((p) => p.quantity > 0);
-      if (this.searchQuery)
-        result = result.filter((p) =>
-          p.title.toLowerCase().includes(this.searchQuery.toLowerCase())
-        );
-      if (this.category) {
-        const keyword = this.category.toLowerCase();
-        result = result.filter((p) => p.title.toLowerCase().includes(keyword));
+      // Copy mảng để tránh lỗi tham chiếu
+      let result = [...this.products];
+
+      // 1. Lọc sản phẩm còn hàng
+      result = result.filter((p) => p.quantity > 0);
+
+      // 2. Lọc theo từ khóa tìm kiếm
+      // Lưu ý: "sumsung" viết sai chính tả sẽ KHÔNG tìm ra "Samsung" (đây là logic chuẩn của lập trình căn bản)
+      if (this.searchQuery) {
+        const query = this.searchQuery.toLowerCase().trim();
+        result = result.filter((p) => p.title.toLowerCase().includes(query));
       }
-      if (this.priceRange === "under5")
-        result = result.filter((p) => p.price < 5000000);
-      else if (this.priceRange === "over5")
-        result = result.filter((p) => p.price >= 5000000);
-      if (this.sortOrder === "asc")
-        result = result.slice().sort((a, b) => a.price - b.price);
-      else if (this.sortOrder === "desc")
-        result = result.slice().sort((a, b) => b.price - a.price);
+
+      // 3. Lọc theo danh mục (SỬA LỖI LOGIC)
+      // 4. Lọc theo danh mục (LOGIC MỚI: DỰA VÀO TÊN SẢN PHẨM)
+      // 4. Lọc theo danh mục (SỬA LẠI LOGIC CHẶT CHẼ HƠN)
+      if (this.category) {
+        const cat = this.category;
+        result = result.filter((p) => {
+          const title = p.title.toLowerCase();
+
+          // Điều kiện dùng chung: Không phải là tablet (không chứa tab, pad, tablet, ipad)
+          const isNotTablet = !["tab", "pad", "tablet", "ipad"].some(
+            (keyword) => title.includes(keyword)
+          );
+
+          if (cat === "Điện thoại") {
+            const isPhoneBrand = [
+              "iphone",
+              "samsung",
+              "oppo",
+              "xiaomi",
+              "vivo",
+              "realme",
+              "redmi",
+              "sony",
+              "pixel",
+            ].some((keyword) => title.includes(keyword));
+
+            return isPhoneBrand && isNotTablet;
+          }
+
+          if (cat === "Laptop") {
+            const isLaptopBrand = [
+              "macbook",
+              "dell",
+              "asus",
+              "hp",
+              "msi",
+              "acer",
+              "lenovo",
+              "thinkpad",
+              "surface",
+            ].some((keyword) => title.includes(keyword));
+
+            // SỬA Ở ĐÂY: Laptop cũng phải thỏa mãn điều kiện không phải Tablet
+            return isLaptopBrand && isNotTablet;
+          }
+
+          if (cat === "Máy tính bảng") {
+            return ["ipad", "tab", "pad", "tablet"].some((keyword) =>
+              title.includes(keyword)
+            );
+          }
+
+          return true;
+        });
+      }
+
+      // 4. Lọc theo khoảng giá (SỬA LỖI PARSE GIÁ)
+      if (this.priceRange) {
+        result = result.filter((p) => {
+          const price = this.convertPrice(p.price); // Sử dụng hàm chuyển đổi giá
+          if (this.priceRange === "under10") return price < 10000000;
+          if (this.priceRange === "10to20")
+            return price >= 10000000 && price <= 20000000;
+          if (this.priceRange === "over20") return price > 20000000;
+          return true;
+        });
+      }
+
+      // 5. Sắp xếp (SỬA LỖI PARSE GIÁ)
+      if (this.sortOrder) {
+        result.sort((a, b) => {
+          const priceA = this.convertPrice(a.price);
+          const priceB = this.convertPrice(b.price);
+          if (this.sortOrder === "asc") return priceA - priceB;
+          if (this.sortOrder === "desc") return priceB - priceA;
+          return 0;
+        });
+      }
+
       return result;
     },
   },
+
   mounted() {
     this.fetchProducts();
   },
+
   methods: {
+    // --- HÀM MỚI: CHUYỂN ĐỔI GIÁ TIỀN ---
+    // Giúp xử lý giá dạng "32.990.000" thành số 32990000 để tính toán
+    convertPrice(priceRaw) {
+      if (!priceRaw) return 0;
+
+      // 1. Nếu đã là số (Number) thì trả về luôn, không cần xử lý chuỗi
+      if (typeof priceRaw === "number") return priceRaw;
+
+      // 2. Nếu là chuỗi, xử lý các trường hợp đặc biệt
+      let str = String(priceRaw);
+
+      // Nếu chuỗi kết thúc bằng .00 hoặc ,00 (đơn vị xu/hào) -> Cắt bỏ đi để tránh bị nhân 100
+      if (str.endsWith(".00") || str.endsWith(",00")) {
+        str = str.substring(0, str.length - 3);
+      }
+
+      // Xóa hết các ký tự không phải số (dấu chấm, phẩy, chữ đ...)
+      const cleanString = str.replace(/[^0-9]/g, "");
+      return parseFloat(cleanString);
+    },
+    // --- HÀM FORMAT TIỀN TỆ ---
+    formatCurrency(value) {
+      if (!value) return "0 đ";
+      // Chuyển đổi giá trị về số chuẩn trước khi format
+      const numberValue = this.convertPrice(value);
+
+      // Làm tròn số (tránh lỗi hiển thị .001)
+      const roundedValue = Math.round(numberValue);
+
+      return new Intl.NumberFormat("vi-VN", {
+        style: "currency",
+        currency: "VND",
+      }).format(roundedValue);
+    },
+
     async fetchProducts() {
       try {
         const res = await api.get("/customer/products/data", {
@@ -309,13 +438,24 @@ export default {
           },
         });
         this.products = res.data.data;
+
+        // --- DEBUG: In ra để xem cấu trúc dữ liệu ---
+        if (this.products.length > 0) {
+          console.log("🔥 Dữ liệu 1 sản phẩm mẫu:", this.products[0]);
+          console.log(
+            "👉 Tên trường danh mục có thể là: category_name, category_id, type..."
+          );
+          console.log("👉 Giá tiền gốc (chưa xử lý):", this.products[0].price);
+        }
+        // --------------------------------------------
       } catch (err) {
-        console.error("Lỗi khi tải sản phẩm:", err);
+        console.error("Lỗi tải sản phẩm:", err);
       }
     },
+
     async addToCart(product) {
       try {
-        const res = await api.post(
+        await api.post(
           "/customer/gio-hang/add",
           { product_id: product.id, quantity: 1 },
           {
@@ -324,12 +464,12 @@ export default {
             },
           }
         );
-        console.log("Thêm vào giỏ hàng thành công", res.data);
-        this.$toast.success("Sản phẩm đã được thêm vào giỏ hàng!");
+        this.$toast.success("Đã thêm vào giỏ hàng!");
       } catch (err) {
         console.error(err);
       }
     },
+
     goToRating(product) {
       this.$router.push(`/web/danh-gia/${product.id}`);
     },
@@ -343,14 +483,18 @@ export default {
       this.priceRange = range;
     },
     applyFilters() {},
+
     formatCurrency(value) {
       if (!value) return "0 đ";
+      // Đảm bảo value là số trước khi format hiển thị
       return new Intl.NumberFormat("vi-VN", {
         style: "currency",
         currency: "VND",
-      }).format(value);
+      }).format(this.convertPrice(value));
     },
+
     async buyNow(product) {
+      // ... (Giữ nguyên logic cũ của bạn)
       try {
         const payload = { items: [{ product_id: product.id, quantity: 1 }] };
         const res = await api.post("/khach-hang/order/them-don-hang", payload, {
@@ -358,13 +502,12 @@ export default {
             Authorization: "Bearer " + localStorage.getItem("users_login"),
           },
         });
-        console.log("Đơn hàng mới:", res.data);
         this.$router.push({
           path: "/web/dat-hang",
           query: { reload: Date.now() },
         });
       } catch (err) {
-        console.error("Lỗi tạo đơn hàng:", err.response?.data || err);
+        console.error("Lỗi tạo đơn hàng:", err);
       }
     },
   },
@@ -385,7 +528,7 @@ export default {
   border-radius: 14px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
-  overflow: hidden;
+  overflow: visible;
   text-align: center;
   height: 100%;
 }

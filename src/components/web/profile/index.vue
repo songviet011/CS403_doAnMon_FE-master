@@ -3,8 +3,7 @@
     <div class="profile-card" :class="{ flipped: isFlipped }">
       <div class="card-front">
         <div class="profile-info">
-          <img  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQV6f0o8wrDP7rxSu6kgs2blyfC3aIrdPz0Aw&s"
-            alt="User" class="avatar" @click="flipCard">
+          <img src="" alt="User" class="avatar" @click="flipCard" />
           <h4>{{ user.ho_ten }}</h4>
           <p>Email: {{ user.email }}</p>
           <p>Điện thoại: {{ user.so_dien_thoai }}</p>
@@ -19,7 +18,11 @@
                 <h6 class="mb-0">Họ và tên</h6>
               </div>
               <div class="col-sm-9 text-secondary">
-                <input type="text" class="form-control" v-model="user.ho_va_ten">
+                <input
+                  type="text"
+                  class="form-control"
+                  v-model="user.ho_va_ten"
+                />
               </div>
             </div>
             <div class="row mb-3">
@@ -27,7 +30,7 @@
                 <h6 class="mb-0">Email</h6>
               </div>
               <div class="col-sm-9 text-secondary">
-                <input   type="text" class="form-control" v-model="user.email">
+                <input type="text" class="form-control" v-model="user.email" />
               </div>
             </div>
             <div class="row mb-3">
@@ -35,7 +38,11 @@
                 <h6 class="mb-0">Số Điện Thoại</h6>
               </div>
               <div class="col-sm-9 text-secondary">
-                <input type="text" class="form-control" v-model="user.so_dien_thoai">
+                <input
+                  type="text"
+                  class="form-control"
+                  v-model="user.so_dien_thoai"
+                />
               </div>
             </div>
             <div class="row mb-3">
@@ -43,14 +50,22 @@
                 <h6 class="mb-0">Địa Chỉ</h6>
               </div>
               <div class="col-sm-9 text-secondary">
-                <input type="text" class="form-control" v-model="user.dia_chi">
+                <input
+                  type="text"
+                  class="form-control"
+                  v-model="user.dia_chi"
+                />
               </div>
             </div>
             <div class="row">
               <div class="col-sm-3"></div>
               <div class="col-sm-9 text-secondary">
-                <button class="btn btn-primary px-4" @click="capNhatProfile">Lưu</button>
-                <button class="btn btn-danger px-4 ms-2" @click="flipCard">Hủy</button>
+                <button class="btn btn-primary px-4" @click="capNhatProfile">
+                  Lưu
+                </button>
+                <button class="btn btn-danger px-4 ms-2" @click="flipCard">
+                  Hủy
+                </button>
               </div>
             </div>
           </div>
@@ -60,15 +75,14 @@
   </div>
 </template>
 
-
 <script>
-import axios from 'axios';
+import axios from "axios";
 export default {
   name: "UserProfile",
   data() {
     return {
       isFlipped: false,
-      user: {}
+      user: {},
     };
   },
   mounted() {
@@ -77,45 +91,52 @@ export default {
   methods: {
     layThongTinLogin() {
       var token = localStorage.getItem("users_login");
-  axios
-    .get('http://127.0.0.1:8000/api/customer/profile',{
-      headers:{
-        Authorization: "Bearer " + token,
-      }
-    })
-    .then((res) => {
-    if(res.data.status){
-      this.user = res.data.data;
-    }
-    else{
-      toaster.error(res.data.message);
-
-    }
-    })
-    .catch((error) => {
-      console.error("Lỗi khi tải dữ liệu:", error);
-    });
-},
-capNhatProfile() {
-    const payload = {
+      axios
+        .get("http://127.0.0.1:8000/api/customer/profile", {
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        })
+        .then((res) => {
+          if (res.data.status) {
+            this.user = res.data.data;
+          } else {
+            toaster.error(res.data.message);
+          }
+        })
+        .catch((error) => {
+          console.error("Lỗi khi tải dữ liệu:", error);
+        });
+    },
+    capNhatProfile() {
+      const payload = {
         ho_va_ten: this.user.ho_va_ten,
         so_dien_thoai: this.user.so_dien_thoai,
         email: this.user.email,
         dia_chi: this.user.dia_chi,
-    };
-    
-    axios.post("http://127.0.0.1:8000/api/customer/profile/update-profile", payload, {
-        headers: { Authorization: "Bearer " + localStorage.getItem("users_login") }
-    }).then(res => {
-        if (res.data.status) this.$toast.success(res.data.message);
-        else this.$toast.error(res.data.message);
-        this.layThongTinLogin();
-        this.flipCard();
-    }).catch(err => {
-        console.error(err);
-        this.$toast.error("Có lỗi khi cập nhật thông tin.");
-    });
-},
+      };
+
+      axios
+        .post(
+          "http://127.0.0.1:8000/api/customer/profile/update-profile",
+          payload,
+          {
+            headers: {
+              Authorization: "Bearer " + localStorage.getItem("users_login"),
+            },
+          }
+        )
+        .then((res) => {
+          if (res.data.status) this.$toast.success(res.data.message);
+          else this.$toast.error(res.data.message);
+          this.layThongTinLogin();
+          this.flipCard();
+        })
+        .catch((err) => {
+          console.error(err);
+          this.$toast.error("Có lỗi khi cập nhật thông tin.");
+        });
+    },
     flipCard() {
       this.isFlipped = !this.isFlipped;
     },
