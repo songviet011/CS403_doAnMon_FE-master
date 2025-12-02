@@ -3,7 +3,8 @@
     <div class="profile-card" :class="{ flipped: isFlipped }">
       <div class="card-front">
         <div class="profile-info">
-          <img src="" alt="User" class="avatar" @click="flipCard" />
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQS_sLYpyeShGPeBAdNVXbZOIBYTN1Vv5qCBQ&s"
+            alt="User" class="avatar" @click="flipCard" />
           <h4>{{ user.ho_ten }}</h4>
           <p>Email: {{ user.email }}</p>
           <p>Điện thoại: {{ user.so_dien_thoai }}</p>
@@ -18,11 +19,7 @@
                 <h6 class="mb-0">Họ và tên</h6>
               </div>
               <div class="col-sm-9 text-secondary">
-                <input
-                  type="text"
-                  class="form-control"
-                  v-model="user.ho_va_ten"
-                />
+                <input type="text" class="form-control" v-model="user.ho_va_ten" />
               </div>
             </div>
             <div class="row mb-3">
@@ -38,11 +35,7 @@
                 <h6 class="mb-0">Số Điện Thoại</h6>
               </div>
               <div class="col-sm-9 text-secondary">
-                <input
-                  type="text"
-                  class="form-control"
-                  v-model="user.so_dien_thoai"
-                />
+                <input type="text" class="form-control" v-model="user.so_dien_thoai" />
               </div>
             </div>
             <div class="row mb-3">
@@ -50,19 +43,17 @@
                 <h6 class="mb-0">Địa Chỉ</h6>
               </div>
               <div class="col-sm-9 text-secondary">
-                <input
-                  type="text"
-                  class="form-control"
-                  v-model="user.dia_chi"
-                />
+                <input type="text" class="form-control" v-model="user.dia_chi" />
               </div>
             </div>
             <div class="row">
-              <div class="col-sm-3"></div>
-              <div class="col-sm-9 text-secondary">
+              <div class="col-sm-6 text-secondary">
                 <button class="btn btn-primary px-4" @click="capNhatProfile">
                   Lưu
                 </button>
+
+              </div>
+              <div class="col-sm-6 text-secondary">
                 <button class="btn btn-danger px-4 ms-2" @click="flipCard">
                   Hủy
                 </button>

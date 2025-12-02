@@ -10,30 +10,30 @@
 
 							<!-- Thông tin cơ bản -->
 							<div class="mb-3">
-								<label class="form-label">Product Title</label>
+								<label class="form-label text-start d-block">Product Title</label>
 								<input type="text" class="form-control" v-model="product.title"
 									placeholder="Enter product title">
 							</div>
 							<div class="mb-3">
-								<label class="form-label">Slug</label>
+								<label class="form-label text-start d-block">Slug</label>
 								<input type="text" class="form-control" v-model="product.slug"
 									placeholder="Enter product slug">
 							</div>
 							<div class="mb-3">
-								<label class="form-label">Product Images</label>
+								<label class="form-label text-start d-block">Product Images</label>
 								<input type="text" class="form-control" v-model="product.images"
 									placeholder="Enter product image URL">
 							</div>
 							<div class="mb-3">
-								<label class="form-label">Price</label>
+								<label class="form-label text-start d-block">Price</label>
 								<input type="number" class="form-control" v-model="product.price" placeholder="00.00">
 							</div>
 							<div class="mb-3">
-								<label class="form-label">Quantity</label>
+								<label class="form-label text-start d-block">Quantity</label>
 								<input type="number" class="form-control" v-model="product.quantity" placeholder="00">
 							</div>
 							<div class="mb-3">
-								<label class="form-label">Thương Hiệu</label>
+								<label class="form-label text-start d-block">Thương Hiệu</label>
 								<input class="form-control" v-model="product.brand" placeholder="Brand">
 							</div>
 
@@ -41,31 +41,31 @@
 							<h6 class="text-primary fw-bold mb-2 mt-3">Thông số kỹ thuật</h6>
 							<div class="row">
 								<div class="col-md-6">
-									<label>Pin (mAh)</label>
+									<label class="form-label text-start d-block">Pin (mAh)</label>
 									<input v-model="product.pin" type="text" class="form-control mb-2" />
 								</div>
 								<div class="col-md-6">
-									<label>Hỗ trợ sạc tối đa</label>
+									<label class="form-label text-start d-block">Hỗ trợ sạc tối đa</label>
 									<input v-model="product.cong_suat" type="text" class="form-control mb-2" />
 								</div>
 								<div class="col-md-6">
-									<label>Thời gian sạc (h)</label>
+									<label class="form-label text-start d-block">Thời gian sạc (h)</label>
 									<input v-model="product.thoi_gian_sac" type="text" class="form-control mb-2" />
 								</div>
 								<div class="col-md-6">
-									<label>Thời gian bảo hành (tháng)</label>
+									<label class="form-label text-start d-block">Thời gian bảo hành (tháng)</label>
 									<input v-model="product.warranty" type="text" class="form-control mb-2" />
 								</div>
 								<div class="col-md-6">
-									<label>Cổng kết nối/sạc:</label>
+									<label class="form-label text-start d-block">Cổng kết nối/sạc:</label>
 									<input v-model="product.ketnoi" type="text" class="form-control mb-2" />
 								</div>
 								<div class="col-md-6">
-									<label>Tính năng</label>
+									<label class="form-label text-start d-block">Tính năng</label>
 									<input v-model="product.tinh_nang" type="text" class="form-control mb-2" />
 								</div>
 							</div>
-							
+
 							<div class="col-12 mt-3">
 								<div class="d-grid">
 									<button type="button" class="btn btn-primary" @click="createProduct">

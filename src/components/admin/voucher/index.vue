@@ -13,9 +13,17 @@
         <!-- Bảng danh sách -->
         <div class="col-lg-12 mt-3">
             <div class="card radius-10 border-top border-0 border-3 border-info">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0"><b>DANH SÁCH MÃ GIẢM GIÁ</b></h4>
-                    <button class="btn btn-primary" @click="moModalThem">Thêm mã giảm giá</button>
+                <div class="card-header">
+                    <div class="row">
+                        <div class="col-lg-10 col-md-6 text-start">
+                            <h5 class="mb-0"><b>DANH SÁCH MÃ GIẢM GIÁ</b></h5>
+                        </div>
+                        <div class="col-lg-2 col-md-6 text-end">
+                            <button class="btn btn-primary" @click="moModalThem">Thêm mã giảm giá</button>
+                        </div>
+                    </div>
+
+
                 </div>
                 <div class="card-body table-responsive">
                     <table class="table table-bordered table-hover align-middle text-center">
@@ -50,8 +58,12 @@
                                     </button>
                                 </td>
                                 <td>
-                                    <button class="btn btn-success me-2" @click="moModalCapNhat(v)">Cập nhật</button>
-                                    <button class="btn btn-danger" @click="moModalXoa(v)">Xoá</button>
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <button class="btn btn-success me-2" @click="moModalCapNhat(v)">Cập
+                                            nhật</button>
+                                        <button class="btn btn-danger" @click="moModalXoa(v)">Xoá</button>
+                                    </div>
+
                                 </td>
                             </tr>
                             <tr v-if="danhSachVoucher.length === 0">
